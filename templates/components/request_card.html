@@ -5,11 +5,11 @@
             <div class="request-card-top">
                 <img class="request-card-image" src="{{ request.image }}" alt="{{ request.name }}">
                 <div class="heading-2 text-primary-dark">{{ request.name }}</div>
-                <div class="request-user">
-                    <div class="heading-4" style="white-space: nowrap;">Requested By:</div>
-                    <div class="heading-4">{{ request.requested_by }}</div>
-                </div>
                 <div class="request-coord-price">
+                    <div class="request-user">
+                        <div class="heading-4" style="white-space: nowrap;">Requested By:</div>
+                        <div class="heading-4">{{ request.requested_by }}</div>
+                    </div>
                     <div class="heading-4 text-secondary-dark">{{ request.price }}</div>
                 </div>
                 <div class="text text-black" style="margin-top: 8px;">

@@ -61,6 +61,18 @@
     return cleanedStatus.charAt(0).toUpperCase() + cleanedStatus.slice(1).toLowerCase();
   }
 
+  // Navy pins for public spots, orange for private / pending ones (styled in style.css).
+  function pinIcon(spot) {
+    const isPublic = String(spot.status || "").toLowerCase() === "public";
+    return L.divIcon({
+      className: isPublic ? "spot-pin" : "spot-pin spot-pin--mine",
+      html: '<span class="spot-pin__dot"></span>',
+      iconSize: [28, 28],
+      iconAnchor: [14, 27],
+      popupAnchor: [0, -28],
+    });
+  }
+
   function createPopupMarkup(spot) {
     const tags = Array.isArray(spot.tags) && spot.tags.length
       ? spot.tags.map(escapeHtml).join(", ")
@@ -93,7 +105,10 @@
         return;
       }
 
-      const marker = L.marker([latitude, longitude]).addTo(markerLayer);
+      const marker = L.marker([latitude, longitude], {
+        icon: pinIcon(spot),
+        title: spot.name || "",
+      }).addTo(markerLayer);
       marker.bindPopup(createPopupMarkup(spot));
       markersBySpotId.set(String(spot.id), marker);
       bounds.push([latitude, longitude]);
@@ -122,6 +137,31 @@
     } else {
       map.fitBounds(bounds, { padding: [48, 48] });
     }
+  }
+
+  // Fly to a spot's pin and open its popup (used when a spot card is clicked).
+  function focusSpotOnMap(spotId) {
+    const marker = markersBySpotId.get(String(spotId));
+    if (!marker) {
+      return;
+    }
+
+    const zoom = Math.max(map.getZoom(), 16);
+    // Aim a little above the pin so its popup clears the search bar at the top of the map.
+    const center = map.unproject(
+      map.project(marker.getLatLng(), zoom).subtract([0, 110]),
+      zoom,
+    );
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reduceMotion) {
+      map.setView(center, zoom);
+      marker.openPopup();
+      return;
+    }
+
+    map.flyTo(center, zoom, { duration: 0.6 });
+    map.once("moveend", () => marker.openPopup());
   }
 
   async function reloadSpotsMap(options = {}) {
@@ -211,6 +251,7 @@
   window.addSpotToMap = addSpotToMap;
   window.beginSpotPlacement = beginSpotPlacement;
   window.endSpotPlacement = endSpotPlacement;
+  window.focusSpotOnMap = focusSpotOnMap;
   window.isPlacingSpot = () => placementMode;
 
   window.setTimeout(() => {

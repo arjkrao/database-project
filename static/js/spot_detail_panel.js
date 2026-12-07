@@ -402,6 +402,7 @@
           .then((data) => {
             if (data.status === "success") {
               card.remove();
+              window.reloadSpotsMap?.(); // drop the deleted spot's pin too
 
               if (currentActiveSpotId === cardDeleteId) {
                 closeDetailPanel();
@@ -467,6 +468,7 @@
       }
 
       showPanel(spotDetailPanel, spotsPanel);
+      window.focusSpotOnMap?.(currentActiveSpotId);
     });
 
     requestPublicButton.addEventListener("click", () => {

@@ -57,7 +57,8 @@
         </select>
       `;
 
-      stars.querySelector(".review-edit-rating").value = String(currentRating);
+      // data-rating comes through as e.g. "5.0"; the options are "5", "4.5", ...
+      stars.querySelector(".review-edit-rating").value = String(Number(currentRating));
 
       editButton.classList.remove("review-card-edit");
       editButton.classList.add("review-card-save");

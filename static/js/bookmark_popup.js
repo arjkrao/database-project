@@ -12,9 +12,9 @@
     const spotNameEl = document.getElementById(`${popupId}SpotName`);
     const collectionsContainer = document.getElementById(`${popupId}Collections`);
     const saveButton = document.getElementById(`${popupId}SaveButton`);
-    const clearButton = document.getElementById(`${popupId}ClearButton`);
+    const cancelButton = document.getElementById(`${popupId}CancelButton`);
 
-    if (!popup || !backdrop || !collectionsContainer || !saveButton || !clearButton) {
+    if (!popup || !backdrop || !collectionsContainer || !saveButton || !cancelButton) {
       return;
     }
 
@@ -182,13 +182,8 @@
       }
     });
 
-    clearButton.addEventListener("click", () => {
-      collectionsContainer
-        .querySelectorAll(".bookmark-collection__input")
-        .forEach((input) => {
-          input.checked = false;
-        });
-    });
+    // Cancel closes without saving; checkbox changes only persist through Save.
+    cancelButton.addEventListener("click", closePopup);
 
     backdrop.addEventListener("click", closePopup);
 
