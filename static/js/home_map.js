@@ -151,15 +151,32 @@
     renderSpots({ focusSpotId: spot.id });
   }
 
+  const addSpotButton = document.getElementById("addSpotButton");
+
+  function renderAddSpotButton() {
+    if (!addSpotButton) {
+      return;
+    }
+
+    addSpotButton.classList.toggle("button--primary", placementMode);
+    addSpotButton.classList.toggle("button--secondary", !placementMode);
+    addSpotButton.setAttribute("aria-pressed", String(placementMode));
+    addSpotButton.innerHTML = placementMode
+      ? 'Click the map to place <i class="fa-solid fa-xmark"></i>'
+      : 'Add Spot <i class="fa-solid fa-plus"></i>';
+  }
+
   function beginSpotPlacement() {
     placementMode = true;
     mapElement.classList.add("spots-map--placing");
     mapElement.focus({ preventScroll: true });
+    renderAddSpotButton();
   }
 
   function endSpotPlacement() {
     placementMode = false;
     mapElement.classList.remove("spots-map--placing");
+    renderAddSpotButton();
   }
 
   searchForm?.addEventListener("submit", (event) => {
@@ -170,7 +187,13 @@
     renderSpots({ fitBounds: false });
   });
 
+  // Only open the New Spot form after the user has pressed "Add Spot";
+  // ordinary clicks on the map (panning, closing marker popups) do nothing.
   map.on("click", (event) => {
+    if (!placementMode) {
+      return;
+    }
+
     endSpotPlacement();
 
     if (window.openAddSpotPopupAtCoordinates) {
@@ -187,6 +210,8 @@
   window.reloadSpotsMap = reloadSpotsMap;
   window.addSpotToMap = addSpotToMap;
   window.beginSpotPlacement = beginSpotPlacement;
+  window.endSpotPlacement = endSpotPlacement;
+  window.isPlacingSpot = () => placementMode;
 
   window.setTimeout(() => {
     map.invalidateSize();

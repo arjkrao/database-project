@@ -220,9 +220,12 @@
       }, 220);
     }
 
+    // "Add Spot" toggles placement mode; pressing it again cancels.
     addSpotButton?.addEventListener("click", () => {
-      if (window.beginSpotPlacement) {
-        window.beginSpotPlacement();
+      if (window.isPlacingSpot?.()) {
+        window.endSpotPlacement?.();
+      } else {
+        window.beginSpotPlacement?.();
       }
     });
 
